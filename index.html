@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सारथी AI - बोलता और चलता मार्गदर्शक</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: radial-gradient(circle at top, #3e2723, #120907);
+            color: #fff3e0;
+            text-align: center;
+            padding: 15px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .card {
+            max-width: 450px;
+            margin: auto;
+            background: rgba(44, 30, 20, 0.9);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid #ff9800;
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.3);
+        }
+        h1 { color: #ffb74d; margin: 5px 0; font-size: 24px; }
+        .sub { font-size: 13px; color: #ffcc80; margin-bottom: 15px; }
+
+        .avatar-box {
+            width: 170px;
+            height: 170px;
+            margin: 10px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff9800, #e65100);
+            padding: 5px;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+            animation: breathe 3s ease-in-out infinite;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-4px) scale(1.02); }
+        }
+        .speaking-glow {
+            box-shadow: 0 0 35px #ffd54f, 0 0 15px #ff9800;
+            animation: headNod 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes headNod {
+            0% { transform: rotate(-2deg) scale(1.03); }
+            100% { transform: rotate(2deg) scale(1.03); }
+        }
+
+        .eye {
+            transform-origin: center;
+            animation: blink 4s infinite;
+        }
+        @keyframes blink {
+            0%, 96%, 100% { transform: scaleY(1); }
+            98% { transform: scaleY(0.1); }
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+            color: #1a120b;
+            border: none;
+            padding: 14px 28px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+        }
+        button:active { transform: scale(0.96); }
+        #status { margin-top: 12px; font-weight: bold; color: #81c784; font-size: 14px; }
+        #chat {
+            margin-top: 15px;
+            text-align: left;
+            background: #1a120b;
+            padding: 14px;
+            border-radius: 12px;
+            min-height: 100px;
+            font-size: 15px;
+            line-height: 1.5;
+            border: 1px solid #5d4037;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🚩 सारथी AI</h1>
+    <div class="sub">आपका देसी धार्मिक यात्रा मार्गदर्शक</div>
+
+    <div class="avatar-box" id="avatarBox">
+        <svg viewBox="0 0 200 200" width="100%" height="100%">
+            <circle cx="100" cy="100" r="95" fill="#fff3e0"/>
+            <path d="M40 190 Q100 145 160 190 Z" fill="#e65100"/>
+            <rect x="85" y="130" width="30" height="30" rx="10" fill="#f5cba7"/>
+            <ellipse cx="100" cy="95" rx="45" ry="52" fill="#fad7a0"/>
+            <path d="M55 85 Q55 35 100 35 Q145 35 145 85 Q135 55 100 55 Q65 55 55 85 Z" fill="#212121"/>
+            <path d="M97 58 L103 58 L101 74 L99 74 Z" fill="#d32f2f"/>
+            <circle cx="100" cy="77" r="2" fill="#d32f2f"/>
+            <g class="eye">
+                <circle cx="82" cy="90" r="5" fill="#212121"/>
+                <circle cx="83" cy="88" r="1.5" fill="#ffffff"/>
+                <circle cx="118" cy="90" r="5" fill="#212121"/>
+                <circle cx="119" cy="88" r="1.5" fill="#ffffff"/>
+            </g>
+            <path d="M73 81 Q82 77 90 81" stroke="#212121" stroke-width="2.5" fill="none"/>
+            <path d="M110 81 Q118 77 127 81" stroke="#212121" stroke-width="2.5" fill="none"/>
+            <path d="M100 92 L97 106 L103 106" stroke="#d4ac0d" stroke-width="2" fill="none"/>
+            <ellipse id="mouth" cx="100" cy="122" rx="10" ry="3" fill="#b71c1c"/>
+        </svg>
+    </div>
+
+    <button onclick="startListening()">🎙️ बोलकर पूछें</button>
+    <div id="status">बटन दबाकर अपनी यात्रा पूछें...</div>
+    <div id="chat"><b>सारथी:</b> जय श्री राम! बताइए, आप किस तीर्थ या मंदिर की यात्रा करना चाहते हैं?</div>
+</div>
+
+<script>
+    // यहाँ अपनी नई API Key पेस्ट करें
+    const API_KEY = "YAHAN_APNI_NAYI_KEY_DALEN";
+
+    const statusDiv = document.getElementById("status");
+    const chatDiv = document.getElementById("chat");
+    const mouth = document.getElementById("mouth");
+    const avatarBox = document.getElementById("avatarBox");
+    let lipInterval;
+
+    function startTalkingAnimation() {
+        avatarBox.classList.add("speaking-glow");
+        lipInterval = setInterval(() => {
+            const openSize = Math.floor(Math.random() * 9) + 3;
+            mouth.setAttribute("ry", openSize);
+        }, 130);
+    }
+
+    function stopTalkingAnimation() {
+        avatarBox.classList.remove("speaking-glow");
+        clearInterval(lipInterval);
+        mouth.setAttribute("ry", "3");
+    }
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "hi-IN";
+        speech.rate = 0.95;
+
+        speech.onstart = () => startTalkingAnimation();
+        speech.onend = () => stopTalkingAnimation();
+        speech.onerror = () => stopTalkingAnimation();
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    function startListening() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("कृपया Google Chrome ब्राउज़र का उपयोग करें।");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "hi-IN";
+        recognition.start();
+
+        statusDiv.innerText = "सुन रहा हूँ... बोलिए";
+
+        recognition.onresult = async function(event) {
+            const userText = event.results[0][0].transcript;
+            statusDiv.innerText = "सोच रहा हूँ...";
+            chatDiv.innerHTML = `<b>आप:</b> ${userText}<br><br><b>सारथी:</b> जानकारी निकाल रहा हूँ...`;
+            await askSarthi(userText);
+        };
+
+        recognition.onerror = function() {
+            statusDiv.innerText = "आवाज़ साफ़ नहीं आई, फिर से बटन दबाएं।";
+        };
+    }
+
+    async function askSarthi(question) {
+        const url = `https://googleapis.com{API_KEY}`;
+        
+        const prompt = `तुम 'सारथी' हो, एक विनम्र भारतीय धार्मिक यात्रा मार्गदर्शक। हमेशा सरल हिंदी में, देसी अपनेपन के साथ छोटे और स्पष्ट जवाब दो (3 से 4 लाइन में), ताकि सुनने में अच्छा लगे। स्टार (*) या कठिन चिह्नों का उपयोग न करें। सवाल: ${question}`;
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.error) {
+                statusDiv.innerText = "चाबी (API) में दिक्कत: " + data.error.message;
+                return;
+            }
+
+            const reply = data.candidates[0].content.parts[0].text;
+            chatDiv.innerHTML = `<b>आप:</b> ${question}<br><br><b>सारथी:</b> ${reply}`;
+            statusDiv.innerText = "सारथी बोल रहा है...";
+            speak(reply);
+
+        } catch (err) {
+            statusDiv.innerText = "नेटवर्क दिक्कत: इंटरनेट चेक करें।";
+        }
+    }
+</script>
+
+</body>
+</html>
