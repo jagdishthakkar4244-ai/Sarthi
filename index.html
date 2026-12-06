@@ -1,0 +1,28 @@
+    body: JSON.stringify({contents: [{parts: [{text: promptText}]}]})
+  });
+  return await r.json();
+}
+async function ask(){
+  let q = inp.value.trim(); if(!q) return;
+  let KEY = (localStorage.getItem("sarthi_key") || "").replace(/[^a-zA-Z0-9_-]/g, '');
+  if(!KEY){ toggleKey(); return; }
+  st.innerText = "खोज रही हूँ..."; txt.innerText = "⏳ जानकारी आ रही है..."; img.style.display = "none";
+  let p = "तुम 'सारथी' हो, जिसे जगदीश ठक्कर जी ने बनाया है। यूज़र ने पूछा: " + q + "। सरल देसी हिंदी में बिना * चिन्ह के बताओ: 1. मंदिर क्यों प्रसिद्ध है, 2. दर्शन का समय, 3. एक खास बात। अंत में नई लाइन पर अंग्रेज़ी नाम लिखो: EN: Temple Name";
+  try{
+    let d = await callGemini("gemini-3.5-flash-lite", KEY, p);
+    if(d.error) d = await callGemini("gemini-2.5-flash", KEY, p);
+    if(d.error) throw new Error(d.error.message);
+    let rep = d.candidates[0].content.parts[0].text, en = "";
+    if(rep.includes("EN:")){ let s = rep.split("EN:"); rep = s[0].trim(); en = s[1].trim(); }
+    rep = rep.replace(/[*#]/g, '');
+    txt.innerText = rep;
+    if(en) photo(en);
+    say(rep);
+  }catch(e){
+    st.innerText = "त्रुटि";
+    txt.innerText = "दिक्कत आई: " + e.message;
+  }
+}
+</script>
+</body>
+</html>
