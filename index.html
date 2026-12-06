@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सारथी AI - जगदीश ठक्कर</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;min-height:100vh;font-family:sans-serif;background:#fff8e1}
+.box{width:100%;min-height:100vh;display:flex;flex-direction:column;background:#fff;text-align:center}
+.head{background:#b71c1c;color:#fff;padding:12px}.head h2{margin:0;font-size:23px}
+.lang-bar{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.lang-bar button{border:1px solid #fff;background:transparent;color:#fff;padding:4px 14px;border-radius:15px;font-size:12px;font-weight:bold}
+.lang-bar button.active{background:#fff;color:#b71c1c}
+.av-box{background:radial-gradient(circle,#fff8e1,#ffe0b2);padding:14px;position:relative}
+.pic-wrap{width:125px;height:125px;margin:auto;position:relative;border-radius:50%}
+.madam-img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #d84315}
+.speak .madam-img{border-color:#b71c1c;animation:hm 0.35s infinite alternate}
+@keyframes hm{0%{transform:scale(1) rotate(-1.5deg)}100%{transform:scale(1.04) rotate(1.5deg)}}
+.cam-btn{position:absolute;right:16px;top:16px;background:#fff;border:2px solid #d84315;border-radius:50%;width:40px;height:40px;font-size:18px}
+.badge{display:inline-block;margin-top:8px;background:#fff;padding:5px 14px;border-radius:15px;font-size:12px;color:#b71c1c;font-weight:bold}
+.all-bar{background:#fff3e0;color:#bf360c;font-size:12px;font-weight:bold;padding:6px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px}
+.chips button{background:#fff8e1;border:1px solid #ff6d00;color:#bf360c;border-radius:16px;padding:6px 10px;font-size:12px;font-weight:bold}
+.ans{flex:1;padding:16px;text-align:left;font-size:16px;line-height:1.75;min-height:260px;overflow-y:auto;background:#fff8e1;margin:8px 10px;border-radius:14px;white-space:pre-line}
+.mic{width:66px;height:66px;border-radius:50%;background:#d50000;color:#fff;border:none;font-size:28px;margin:6px auto}
+.row{display:flex;padding:6px 10px 14px;gap:8px}
+.row input{flex:1;padding:12px;border-radius:25px;border:1px solid #ccc;font-size:15px}
+button.go{background:#b71c1c;color:#fff;border:none;padding:0 20px;border-radius:25px;font-size:15px;font-weight:bold}
+.foot{background:#ffe0b2;padding:10px;font-size:13px;font-weight:bold;color:#bf360c}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head"><h2 id="titleH">🙏 सारथी AI</h2><small id="subH">संपूर्ण भारत के सभी तीर्थ, मंदिर एवं सनातन गाइड</small>
+    <div class="lang-bar"><button id="btnHi" class="active" onclick="setLang('hi')">हिन्दी</button><button id="btnGu" onclick="setLang('gu')">ગુજરાતી</button></div>
+  </div>
+  <div class="av-box" id="av">
+    <button class="cam-btn" onclick="picInp.click()">📷</button>
+    <input type="file" id="picInp" accept="image/*" style="display:none" onchange="setPhoto(this)">
+    <div class="pic-wrap"><img id="madamPic" class="madam-img" src="https://unsplash.com"></div>
+    <div class="badge" id="st">माइक दबाएं या तीर्थ का नाम लिखें</div>
+  </div>
+  <div class="all-bar" id="allBar">✨ भारत के सभी 10,000+ तीर्थ, मंदिर, देवी-देवता, व्रत व माला उपलब्ध ✨</div>
+  <div class="chips" id="chipsBox"></div>
+  <div class="ans"><div id="txt"></div></div>
+  <button class="mic" onclick="mic()">🎤</button>
+  <div class="row"><input id="inp"><button class="go" id="goBtn" onclick="ask()">पूछें</button></div>
+  <div class="foot" id="footTxt">निर्माता: जगदीश ठक्कर • संपूर्ण सनातन भारत 🇮🇳</div>
+</div>
+<script>
+let lang='hi', sp=localStorage.getItem("sarthi_photo"), voices=[];
+if(sp) madamPic.src=sp;
+function loadV(){voices=speechSynthesis.getVoices();}
+loadV(); speechSynthesis.onvoiceschanged=loadV;
+
+const DB={
+  martoli:{
+    hi:"प्रणाम, मैं जगदीश ठक्कर जी की सारथी बोल रही हूँ। श्री केसर भवानी चेहर माता का यह अत्यंत पावन और सिद्ध मंदिर गुजरात के मेहसाणा जिले में बेचराजी के पास मरतोली गाँव में स्थित है। इस मंदिर की सबसे बड़ी और अनोखी खासियत यहाँ के प्रसिद्ध चुनरी लड्डू हैं, जो कई सालों से परंपरागत रूप से बनते आ रहे हैं और भक्त बड़े चाव से इनका प्रसाद लेते हैं। इसके साथ ही मंदिर ट्रस्ट की ओर से यहाँ आने वाले सभी यात्रियों के लिए उत्तम और सात्विक भोजन प्रसाद की भी बहुत अच्छी व्यवस्था रहती है।\n\nयहाँ सच्चे मन से मांगी गई संतान सुख, पारिवारिक शांति और संकट मुक्ति की मन्नत अवश्य पूरी होती है। मंदिर में दर्शन सुबह पाँच बजे से रात नौ बजे तक खुले रहते हैं, और रविवार, पूनम तथा नवरात्रि के दिनों में यहाँ भक्तों की विशेष भीड़ उमड़ती है। यहाँ पहुँचने के लिए मेहसाणा और बेचराजी बस स्टैंड से सीधी बसें व जीप आसानी से मिल जाती हैं, जबकि सबसे नज़दीकी रेलवे स्टेशन मेहसाणा जंक्शन है। यात्रियों के रुकने के लिए मंदिर के पास धर्मशाला और मेहसाणा शहर में अच्छे होटल उपलब्ध हैं। दर्शन के समय मंदिर की पवित्रता और मर्यादा का ध्यान रखें, तथा भीड़ में जेबकतरों, नकली एजेंटों और अनजान लोगों से सावधान रहें।",
+    gu:"પ્રણામ, હું જગદીશ ઠક્કર જીની સારથી બોલી રહી છું. શ્રી કેસર ભવાની ચેહર માતાનું આ અત્યંત પાવન અને સિદ્ધ મંદિર ગુજરાતના મહેસાણા જિલ્લામાં બેચરાજી પાસે મરતોલી ગામમાં આવેલું છે. આ મંદિરની સૌથી મોટી અને અનોખી ખાસિયત અહીંના પ્રખ્યાત ચુંદડી લાડુ છે, જે ઘણા વર્ષોથી પરંપરાગત રીતે બને છે અને ભક્તો ખૂબ જ શ્રદ્ધાથી તેનો પ્રસાદ લે છે. આ ઉપરાંત મંદિર ટ્રસ્ટ તરફથી અહીં આવતા તમામ યાત્રાળુઓ માટે ઉત્તમ અને સાત્વિક ભોજન પ્રસાદની પણ ખૂબ જ સુંદર વ્યવસ્થા છે.\n\nઅહીં સાચા મનથી માંગેલી સંતાન સુખ, પારિવારિક શાંતિ અને સંકટ મુક્તિની માનતા અવશ્ય પૂરી થાય છે. મંદિરમાં દર્શન સવારે પાંચ વાગ્યાથી રાત્રે નવ વાગ્યા સુધી ખુલ્લા રહે છે, અને રવિવાર, પૂનમ તથા નવરાત્રીમાં અહીં ભક્તોની ખાસ ભીડ રહે છે. અહીં પહોંચવા માટે મહેસાણા અને બેચરાજી બસ સ્ટેન્ડથી સીધી બસો તથા જીપ સરળતાથી મળી રહે છે, જ્યારે સૌથી નજીકનું રેલવે સ્ટેશન મહેસાણા જંકશન છે. યાત્રાળુઓના રોકાણ માટે મંદિર પાસે ધર્મશાળા અને મહેસાણા શહેરમાં સારી હોટલો ઉપલબ્ધ છે. દર્શન સમયે મંદિરની પવિત્રતા અને મર્યાદા જાળવો, તથા ભીડમાં ખિસ્સાકાતરુઓ, નકલી દલાલો અને અજાણ્યા લોકોથી સાવધાન રહો."
+  }
+};
+const UI={
+  hi:{t:"🙏 सारथी AI",s:"संपूर्ण भारत के सभी तीर्थ, मंदिर एवं सनातन गाइड",st:"माइक दबाएं या तीर्थ का नाम लिखें",b:"✨ भारत के सभी 10,000+ तीर्थ, मंदिर, देवी-देवता, व्रत व माला उपलब्ध ✨",w:"प्रणाम! मैं सारथी हूँ, जिसे जगदीश ठक्कर जी ने बनाया है। यहाँ भारत के सभी तीर्थों, गाँवों के मंदिरों, देवी-देवताओं, व्रत-वार्ता व जप माला की पूरी कहानी और सच्ची जानकारी एक साथ मिलती है। नीचे किसी भी मंदिर का नाम लिखें या बोलें!",p:"किसी भी तीर्थ या मंदिर का नाम लिखें...",g:"पूछें",f:"निर्माता: जगदीश ठक्कर • संपूर्ण सनातन भारत 🇮🇳",c:[["🪔 मरतोली चेहर माता","मरतोली चेहर माता मंदिर"],["🚩 खाटू श्याम जी","खाटू श्याम जी मंदिर"],["⚡ मेहंदीपुर बालाजी","मेहंदीपुर बालाजी मंदिर"],["🔥 माँ मेलडी माता","मेलडी माता मंदिर"],["🔱 कामाख्या देवी","कामाख्या मंदिर"],["🕉️ महाकालेश्वर","महाकालेश्वर उज्जैन"],["🌊 कुंभ मेला 2027","कुंभ मेला 2027"],["📿 जप माला 108 मनके","रुद्राक्ष माला 108 मनके"]]},
+  gu:{t:"🙏 સારથી AI",s:"સંપૂર્ણ ભારતના તમામ તીર્થ, મંદિર અને સનાતન ગાઈડ",st:"માઈક દબાવો અથવા તીર્થનું નામ લખો",b:"✨ ભારતના તમામ 10,000+ તીર્થ, મંદિરો, દેવી-દેવતા, વ્રત અને માળા ઉપલબ્ધ ✨",w:"પ્રણામ! હું સારથી છું, જેને જગદીશ ઠક્કર જીએ બનાવી છે. અહીં ભારતના તમામ તીર્થો, ગામના મંદિરો, દેવી-દેવતાઓ, વ્રત-વાર્તા અને જાપ માળાની સંપૂર્ણ અને સાચી માહિતી એકસાથે મળે છે. નીચે કોઈપણ મંદિરનું નામ લખો અથવા બોલો!",p:"કોઈપણ તીર્થ કે મંદિરનું નામ લખો...",g:"પૂછો",f:"નિર્માતા: જગદીશ ઠક્કર • સંપૂર્ણ સનાતન ભારત 🇮🇳",c:[["🪔 મરતોલી ચેહર માતા","મરતોલી ચેહર માતા મંદિર"],["🚩 ખાટુ શ્યામ જી","ખાટુ શ્યામ જી મંદિર"],["⚡ મહેંદીપુર બાલાજી","મહેંદીપુર બાલાજી"],["🔥 માં મેલડી માતા","મેલડી માતા મંદિર"],["🌊 દ્વારકાધીશ","દ્વારકાધીશ મંદિર"],["🔱 સોમનાથ મહાદેવ","સોમનાથ મંદિર"],["🕉️ કુંભ મેળો 2027","કુંભ મેળો 2027"],["📿 જાપ માળા નિયમ","રુદ્રાક્ષ માળા 108 મણકા"]]}
+};
+function setLang(l){lang=l;btnHi.classList.toggle('active',l=='hi');btnGu.classList.toggle('active',l=='gu');let u=UI[l];titleH.innerText=u.t;subH.innerText=u.s;st.innerText=u.st;allBar.innerText=u.b;txt.innerText=u.w;inp.placeholder=u.p;goBtn.innerText=u.g;footTxt.innerText=u.f;chipsBox.innerHTML=u.c.map(c=>`<button onclick="qAsk('${c[1]}')">${c[0]}</button>`).join('');}
+setLang('hi');
+function setPhoto(el){let f=el.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{madamPic.src=e.target.result;try{localStorage.setItem("sarthi_photo",e.target.result)}catch(x){}};r.readAsDataURL(f);}
+function qAsk(n){inp.value=n;ask();}
+function say(t){
+  speechSynthesis.cancel();
+  if(!voices.length) voices=speechSynthesis.getVoices();
+  let u=new SpeechSynthesisUtterance(t);
+  let code=lang=='gu'?'gu':'hi';
+  let fv=voices.find(v=>v.lang.toLowerCase().includes(code)&&/female|lekha|neerja|kalpana|swara|dhwani|google/i.test(v.name))||voices.find(v=>v.lang.toLowerCase().includes(code));
+  if(fv) u.voice=fv;
+  u.lang=lang=='gu'?'gu-IN':'hi-IN';
+  u.rate=0.88;
+  u.pitch=1.22;
+  u.onstart=()=>{av.classList.add('speak');st.innerText=lang=='gu'?"સારથી બોલી રહી છે...":"सारथी बोल रही है..."};
+  u.onend=()=>{av.classList.remove('speak');st.innerText=lang=='gu'?"આગળનો સવાલ પૂછો":"अगला सवाल पूछें"};
+  speechSynthesis.speak(u);
+}
+function mic(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert("नीचे लिखकर पूछें");let r=new SR();r.lang=lang=='gu'?'gu-IN':'hi-IN';r.start();st.innerText=lang=='gu'?"સાંભળું છું... બોલો":"सुन रही हूँ... बोलें";r.onresult=e=>{inp.value=e.results[0][0].transcript;ask()};}
+async function ask(){
+  let q=inp.value.trim();if(!q)return;st.innerText=lang=='gu'?"સંપૂર્ણ માહિતી લાવું છું...":"संपूर्ण जानकारी ला रही हूँ...";txt.innerText="⏳ ...";
+  let ql=q.toLowerCase(), head=lang=='gu'?"પ્રણામ, હું જગદીશ ઠક્કર જીની સારથી બોલી રહી છું. ":"प्रणाम, मैं जगदीश ठक्कर जी की सारथी बोल रही हूँ। ";
+  if(ql.includes("मरतोली")||ql.includes("મરતોલી")||ql.includes("martoli")||ql.includes("चेहर")||ql.includes("ચેહર")){let rep=DB.martoli[lang];txt.innerText=rep;say(rep);return;}
+  let rep="";
+  try{
