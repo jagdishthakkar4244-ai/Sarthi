@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सारथी AI - जगदीश ठक्कर</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#ff9933;display:flex;justify-content:center;padding:12px}
+.box{background:#fff;width:100%;max-width:420px;border-radius:20px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,0.2);text-align:center}
+.head{background:#e65100;color:#fff;padding:12px}
+.head h2{margin:0;font-size:22px}
+.av-box{background:#fff3e0;padding:15px;position:relative}
+.madam{width:110px;height:110px;border-radius:50%;border:4px solid #ff6d00;background:#ffe0b2;margin:auto;display:flex;align-items:center;justify-content:center;font-size:64px}
+.speak .madam{animation:bounce 0.35s infinite alternate;border-color:#d50000}
+@keyframes bounce{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+.key-btn{position:absolute;right:15px;top:15px;background:#fff;color:#e65100;border:2px solid #ff6d00;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+#keyBox{display:none;margin-top:10px;background:#fff;padding:8px;border-radius:12px;border:1px solid #ff6d00}
+#keyBox input{width:68%;padding:7px;border:1px solid #ccc;border-radius:8px;font-size:13px}
+#keyBox button{background:#e65100;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold}
+.badge{display:inline-block;margin-top:8px;background:#fff;padding:4px 12px;border-radius:15px;font-size:12px;color:#e65100;font-weight:bold}
+.ans{padding:14px;text-align:left;font-size:15px;line-height:1.5;max-height:250px;overflow-y:auto;background:#fff8e1;margin:10px;border-radius:12px}
+#img{width:100%;height:150px;object-fit:cover;border-radius:10px;display:none;margin-bottom:8px}
+.mic{width:65px;height:65px;border-radius:50%;background:#e64a19;color:#fff;border:none;font-size:28px;cursor:pointer;margin:8px 0}
+.row{display:flex;padding:0 10px 12px;gap:6px}
+.row input{flex:1;padding:10px;border-radius:20px;border:1px solid #ccc;font-size:15px}
+button.go{background:#e65100;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:bold}
+.foot{background:#ffe0b2;padding:8px;font-size:12px;font-weight:bold;color:#333}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head"><h2>🙏 सारथी AI</h2><small>आपकी देसी मंदिर गाइड</small></div>
+  <div class="av-box" id="av">
+    <button class="key-btn" onclick="toggleKey()">🔑</button>
+    <div class="madam">👩🏽‍💼</div>
+    <div id="keyBox">
+      <input type="text" id="keyInp" placeholder="पूरा कॉपी किया टेक्स्ट पेस्ट करें">
+      <button onclick="saveKey()">सेव</button>
+    </div>
+    <div class="badge" id="st">माइक दबाकर मंदिर का नाम पूछें</div>
+  </div>
+  <div class="ans"><img id="img"><div id="txt">प्रणाम! मैं <b>सारथी</b> हूँ, जिसे <b>जगदीश ठक्कर</b> जी ने बनाया है। किसी भी मंदिर का नाम बोलें या लिखें।</div></div>
+  <button class="mic" onclick="mic()">🎤</button>
+  <div class="row"><input id="inp" placeholder="मंदिर का नाम लिखें..."><button class="go" onclick="ask()">पूछें</button></div>
+  <div class="foot">निर्माता: जगदीश ठक्कर • Powered by Gemini</div>
+</div>
+<script>
+function extractKey(raw){
+  let m = (raw || "").match(/AIza[0-9A-Za-z_-]{35}/);
+  return m ? m[0] : "";
+}
+function toggleKey(){
+  keyBox.style.display = keyBox.style.display === 'block' ? 'none' : 'block';
+  keyInp.value = localStorage.getItem("sarthi_key") || "";
+}
+function saveKey(){
+  let clean = extractKey(keyInp.value);
+  if(clean){ localStorage.setItem("sarthi_key", clean); keyBox.style.display = 'none'; alert("असली चाबी (" + clean.slice(0,8) + "...) अपने आप निकलकर सेव हो गई!"); }
+  else{ alert("इसमें AIza वाली चाबी नहीं मिली, कृपया Google AI Studio से कॉपी करके पेस्ट करें!"); }
+}
+function say(t){
+  speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(t);
+  u.lang = 'hi-IN'; u.rate = 0.95; u.pitch = 1.1;
+  u.onstart = () => { av.classList.add('speak'); st.innerText = "सारथी बोल रही है..."; };
+  u.onend = () => { av.classList.remove('speak'); st.innerText = "अगला सवाल पूछें"; };
+  speechSynthesis.speak(u);
+}
+function mic(){
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return alert("नीचे लिखकर पूछें");
+  let r = new SR(); r.lang = 'hi-IN'; r.start();
+  st.innerText = "सुन रही हूँ... बोलें";
+  r.onresult = e => { inp.value = e.results[0][0].transcript; ask(); };
+}
+async function photo(name){
+  try{
+    let r = await fetch("https://wikipedia.org" + encodeURIComponent(name) + "&gsrlimit=1&prop=pageimages&pithumbsize=500&format=json&origin=*");
+    let d = await r.json(), p = d.query?.pages;
+    if(p){ let k = Object.keys(p)[0]; if(p[k].thumbnail){ img.src = p[k].thumbnail.source; img.style.display = "block"; return; } }
+  }catch(e){}
+  img.style.display = "none";
+}
+async function getWorkingModel(key){
+  let r = await fetch("https://googleapis.com", {
+    headers: { "X-goog-api-key": key }
+  });
+  let d = await r.json();
+  if(d.error) throw new Error(d.error.message);
+  let valid = (d.models || []).find(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent") && (m.name.includes("flash") || m.name.includes("hydrogen") || m.name.includes("gemini")));
+  return valid ? valid.name : "models/gemini-3.5-flash-lite";
+}
+async function ask(){
+  let q = inp.value.trim(); if(!q) return;
+  let KEY = extractKey(localStorage.getItem("sarthi_key"));
+  if(!KEY){ toggleKey(); return; }
+  st.innerText = "खोज रही हूँ..."; txt.innerText = "⏳ जानकारी आ रही है..."; img.style.display = "none";
+  let p = "तुम 'सारथी' हो, जिसे जगदीश ठक्कर जी ने बनाया है। यूज़र ने पूछा: " + q + "। सरल देसी हिंदी में बिना * चिन्ह के बताओ: 1. मंदिर क्यों प्रसिद्ध है, 2. दर्शन का समय, 3. एक खास बात। अंत में नई लाइन पर अंग्रेज़ी नाम लिखो: EN: Temple Name";
+  try{
+    let modelName = await getWorkingModel(KEY);
+    let r = await fetch("https://googleapis.com" + modelName + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-goog-api-key": KEY },
+      body: JSON.stringify({ contents: [{ parts: [{ text: p }] }] })
+    });
+    let d = await r.json();
+    if(d.error) throw new Error(d.error.message);
+    let rep = d.candidates[0].content.parts[0].text, en = "";
+    if(rep.includes("EN:")){ let s = rep.split("EN:"); rep = s[0].trim(); en = s[1].trim(); }
+    rep = rep.replace(/[*#]/g, '');
+    txt.innerText = rep;
+    if(en) photo(en);
+    say(rep);
+  }catch(e){
+    st.innerText = "त्रुटि";
+    txt.innerText = "दिक्कत आई: " + e.message;
+  }
+}
+</script>
+</body>
+</html>
