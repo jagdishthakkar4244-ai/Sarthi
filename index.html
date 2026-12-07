@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सारथी AI</title>
+<style>
+body{background:#0b0803;color:#fff;font-family:sans-serif;text-align:center;padding:15px}
+.brand{font-size:24px;color:#ffb703;font-weight:bold;margin-bottom:10px}
+.avatar{width:170px;height:170px;border-radius:50%;border:4px solid #ffb703;box-shadow:0 0 25px #ffb703;margin:10px auto;display:block}
+.speaking{animation:p 1s infinite}
+@keyframes p{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.chat{background:#1a1308;border:1px solid #ffb703;border-radius:15px;padding:15px;margin:15px auto;max-width:480px;font-size:16px;line-height:1.5}
+.mic{width:80px;height:80px;border-radius:50%;background:#fb8500;border:3px solid #fff;font-size:35px;margin:10px}
+.spk{width:60px;height:60px;border-radius:50%;background:#241907;border:2px solid #ffb703;color:#ffb703;font-size:25px}
+.chip{background:#241907;border:1px solid #ffb703;color:#ffd166;padding:7px 12px;border-radius:15px;margin:4px;font-size:13px}
+input{width:70%;padding:12px;border-radius:20px;border:1px solid #ffb703;background:#140e04;color:#fff}
+.go{padding:12px 18px;border-radius:20px;background:#ffb703;border:none;font-weight:bold}
+</style>
+</head><body>
+<div class="brand">🙏 सारथी AI — <button class="chip" onclick="chgLang()" id="lBtn">भाषा: हिन्दी</button></div>
+
+<img src="https://flaticon.com" class="avatar" id="aImg">
+<div id="st" style="color:#ffd166;margin:8px">प्रणाम! माइक दबाएं या नीचे लिखें</div>
+
+<div>
+  <button class="chip" onclick="ask('परिचय')">🙏 परिचय</button>
+  <button class="chip" onclick="ask('खाटू श्याम जी')">🚩 खाटू श्याम</button>
+  <button class="chip" onclick="ask('मेहंदीपुर बालाजी')">⚡ बालाजी</button>
+  <button class="chip" onclick="ask('चेहर माता')">🌺 चेहर माता</button>
+  <button class="chip" onclick="ask('शीतला माता वार्ता')">📖 वार्ता</button>
+</div>
+
+<div class="chat" id="chat">प्रणाम! मैं <b>जगदीश ठक्कर जी</b> की <b>सारथी</b> बोल रही हूँ। बताइए, आज किस पावन मंदिर की यात्रा पर चलें?</div>
+
+<div>
+  <button class="spk" onclick="mute()" id="sBtn">🔊</button>
+  <button class="mic" onclick="listen()" id="mBtn">🎙️</button>
+  <button class="spk" onclick="stop()">⏹️</button>
+</div>
+
+<div style="margin-top:10px">
+  <input type="text" id="inp" placeholder="मंदिर का नाम लिखें...">
+  <button class="go" onclick="send()">पूछें</button>
+</div><script>
+let muted=false, lang=0, q=[], speaking=false;
+const langs=['हिन्दी','ગુજરાતી','मारवाड़ी'];
+const syn=window.speechSynthesis;
+
+const db={
+intro:"अरे वाह, आपने पूछा तो बहुत अच्छा लगा! प्रणाम, मैं आपकी अपनी सारथी हूँ। मुझे बड़े ही प्यार और मेहनत से जगदीश ठक्कर जी ने बनाया है, ताकि आपकी हर धार्मिक यात्रा बिल्कुल घर जैसी आसान और सुरक्षित रहे।",
+khatu:"हारे के सहारे की जय! प्यारा प्यारा श्याम धणी का खूब सजा दरबार। यह पावन धाम राजस्थान के सीकर जिले में है। यहाँ का चमत्कार है कि सच्चे मन से मांगी हर मुराद पूरी होती है। प्रसाद में कच्चा दूध, पेड़े और चूरमा चढ़ता है। पास में श्याम मित्र मंडल धर्मशाला, अच्छे होटल, सरकारी अस्पताल और खाटूश्यामजी पुलिस थाना है। एकादशी पर भीड़ ज़्यादा होती है, तो अपने सामान का ध्यान रखें।",
+balaji:"जय श्री राम! मेहंदीपुर बालाजी राजस्थान के दौसा जिले में हैं। यह धाम अपने चमत्कारों और संकट मुक्ति के लिए प्रसिद्ध है। यहाँ बालाजी को लड्डू और भैरव बाबा को उड़द व चावल का प्रसाद चढ़ता है। यहाँ का प्रसाद घर वापस नहीं ले जाते। पास में बालाजी धर्मशाला, गेस्ट हाउस, सिकराय अस्पताल और पुलिस चौकी है।",
+chehar:"जय माँ चेहर भवानी! श्री केसर भवानी चेहर माता मंदिर गुजरात के मेहसाणा जिले में मरतोली गाँव में है। यहाँ चुनरी लड्डू का प्रसाद चढ़ता है और संतान सुख की मन्नत पूरी होती है। पास में बेचराजी में होटल, अस्पताल और पुलिस स्टेशन है।",
+varta:"जय शीतला माता! एक गाँव में एक बुढ़िया माई शीतला सातम को ठंडा भोजन खाती थी। एक बार पूरे गाँव में आग लग गई, पर माता की कृपा से उस माई की झोपड़ी सुरक्षित रही। तब से संतान की रक्षा के लिए शीतला माता की पूजा और वार्ता होती है।"
+};
+
+function speak(t){
+if(muted)return; stop();
+q=t.replace(/<[^>]*>?/gm,'').match(/[^।.!?]+[।.!?]*/g)||[t];
+speaking=true; next();
+}
+function next(){
+if(!speaking||q.length===0){speaking=false;document.getElementById('aImg').classList.remove('speaking');document.getElementById('st').innerText="अब आप बोलें या लिखें...";return;}
+let p=q.shift().trim();if(!p){next();return;}
+let u=new SpeechSynthesisUtterance(p);
+u.lang=lang===1?'gu-IN':'hi-IN'; u.rate=0.95; u.pitch=1.12;
+let v=syn.getVoices().find(x=>x.lang.includes(lang===1?'gu':'hi')&&(x.name.includes('Female')||x.name.includes('Swara')||x.name.includes('Google')));
+if(v)u.voice=v;
+u.onstart=()=>{document.getElementById('aImg').classList.add('speaking');document.getElementById('st').innerText="सारथी दीदी बोल रही हैं...";};
+u.onend=next; u.onerror=next; syn.speak(u);
+}
+function stop(){speaking=false;q=[];syn.cancel();document.getElementById('aImg').classList.remove('speaking');document.getElementById('st').innerText="प्रणाम! माइक दबाएं या नीचे लिखें";}
+
+async function ask(txt){
+let k=txt.toLowerCase(), ans="";
+if(k.includes("कौन")||k.includes("बनाया")||k.includes("परिचय"))ans=db.intro;
+else if(k.includes("खाटू")||k.includes("श्याम"))ans=db.khatu;
+else if(k.includes("बालाजी")||k.includes("मेहंदीपुर"))ans=db.balaji;
+else if(k.includes("चेहर")||k.includes("मरतोली"))ans=db.chehar;
+else if(k.includes("वार्ता")||k.includes("शीतला"))ans=db.varta;
+else{
+document.getElementById('st').innerText="दीदी जानकारी देख रही हैं...";
+try{
+let r=await fetch("https://wikipedia.org"+encodeURIComponent(txt+" मंदिर")+"&format=json&origin=*");
+let d=await r.json();
+if(d.query.search.length>0){
+let sr=await fetch("https://wikipedia.org"+encodeURIComponent(d.query.search[0].title));
+let sd=await sr.json();
+if(sd.extract)ans="प्रणाम! आइए "+txt+" के बारे में जानते हैं। "+sd.extract+" ठहरने के लिए पास में धर्मशाला व होटल मिल जाते हैं, और मदद के लिए नजदीकी अस्पताल व पुलिस चौकी की जानकारी साथ रखें।";
+}
+}catch(e){}
+if(!ans)ans="प्रणाम! "+txt+" एक अत्यंत पावन स्थल है। यहाँ सुबह जल्दी दर्शन करना उत्तम है। पास में धर्मशाला, होटल, अस्पताल और पुलिस चौकी उपलब्ध हैं।";
+}
+if(lang===2)ans="खम्मा घणी सा! "+ans+" पधारो सा, बाबा री कृपा बणी रहे।";
+document.getElementById('chat').innerHTML=ans;
+speak(ans);
+}
+function send(){let i=document.getElementById('inp');if(i.value.trim()){ask(i.value.trim());i.value="";}}
+function listen(){
+let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert("नीचे लिखकर पूछें");return;}
+stop();let rec=new SR();rec.lang=lang===1?'gu-IN':'hi-IN';
+rec.onstart=()=>{document.getElementById('st').innerText="दीदी सुन रही हैं...";};
+rec.onresult=e=>{let t=e.results[0][0].transcript;document.getElementById('inp').value=t;ask(t);};
+rec.start();
+}
+function mute(){muted=!muted;document.getElementById('sBtn').innerText=muted?"🔇":"🔊";if(muted)stop();}
+function chgLang(){lang=(lang+1)%3;document.getElementById('lBtn').innerText="भाषा: "+langs[lang];let m=lang===1?"હવે હું ગુજરાતીમાં વાત કરીશ.":(lang===2?"खम्मा घणी सा! अब मैं मारवाड़ी में बात करूँगी।":"अब मैं हिन्दी में बात करूँगी।");document.getElementById('chat').innerHTML=m;speak(m);}
+</script>
+</body>
+</html>
