@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>सारथी AI - जगदीश ठक्कर</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:radial-gradient(#2b1404,#070301);color:#fff;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand-box{display:flex;flex-direction:column}
+.creator-tag{font-size:.75rem;color:#ffd166;letter-spacing:.5px;margin-top:2px}
+.lbtn{background:#ffb70333;border:1px solid #ffb703;color:#ffb703;padding:6px 14px;border-radius:15px;font-weight:bold;cursor:pointer}
+.mid{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:175px}
+canvas{position:absolute;width:260px;height:260px;pointer-events:none}
+.ring{position:relative;width:105px;height:105px;border-radius:50%;padding:4px;background:linear-gradient(45deg,#ff6b00,#ffd166);box-shadow:0 0 30px #ff8c00;z-index:2}
+.ring.speaking{animation:p 1s infinite alternate;box-shadow:0 0 55px #ffb703}
+.ring.listening{background:#00b4d8;box-shadow:0 0 50px #00b4d8}
+@keyframes p{to{transform:scale(1.08)}}
+img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#3a1d08;display:block}
+.cam{position:absolute;bottom:-4px;right:-4px;background:#ffb703;border:2px solid #000;width:30px;height:30px;border-radius:50%;font-size:14px;z-index:10;cursor:pointer}
+.st{margin-top:22px;background:#ffb70322;border:1px solid #ffb70366;padding:4px 14px;border-radius:15px;font-size:.8rem;color:#ffd166;z-index:2}
+.box{width:100%;max-width:460px;height:155px;overflow-y:auto;margin:6px auto;padding:12px;background:#ffffff14;border-left:3px solid #ffb703;border-radius:8px;font-size:.9rem;line-height:1.55;text-align:left;white-space:pre-line}
+.bot{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;z-index:10}
+.mic-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.mic{width:52px;height:52px;border-radius:50%;border:none;font-size:22px;background:linear-gradient(#ff7b00,#ffb703);box-shadow:0 0 20px #ff8c00;cursor:pointer}
+.spk-btn{padding:8px 13px;border-radius:20px;border:none;background:#ffb703;color:#000;font-weight:bold;font-size:.85rem;cursor:pointer}
+.bhj-btn{padding:8px 13px;border-radius:20px;border:1px solid #ffd166;background:linear-gradient(45deg,#d97706,#b45309);color:#fff;font-weight:bold;font-size:.85rem;cursor:pointer}
+.stp-btn{padding:8px 13px;border-radius:20px;border:1px solid #ff4d4d;background:#ff4d4d33;color:#ff8080;font-weight:bold;font-size:.85rem;cursor:pointer}
+.row{display:flex;width:100%;max-width:460px;gap:6px}
+input{flex:1;padding:10px 14px;border-radius:20px;border:1px solid #ffb703;background:#ffffff18;color:#fff;font-size:.95rem}
+.send{padding:10px 16px;border-radius:20px;border:none;background:#ffb703;color:#000;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand-box">
+    <b style="color:#ffb703;font-size:1.15rem">🙏 सारथी AI</b>
+    <span class="creator-tag">✨ निर्माता: श्री जगदीश ठक्कर</span>
+  </div>
+  <button class="lbtn" onclick="tLang()" id="lb">हिन्दी</button>
+</div>
+<div class="mid">
+  <canvas id="w" width="260" height="260"></canvas>
+  <div class="ring" id="rg">
+    <img id="im" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='68' x='18' font-size='65'>🙏</text></svg>">
+    <label for="fl" class="cam" style="display:flex;align-items:center;justify-content:center">📷</label>
+    <input type="file" id="fl" accept="image/*" style="display:none" onchange="sImg(event)">
+  </div>
+  <div class="st" id="st">प्रणाम! तीर्थ पूछें या भजन-मंत्र सुनें</div>
+</div>
+<div class="box" id="bx">प्रणाम, मेरा नाम सारथी है और मुझे श्री जगदीश ठक्कर जी ने बनाया है। आप मुझसे किसी भी तीर्थ का स्टेशन, महिमा व समय पूछ सकते हैं, या '🪔 भजन/मंत्र' दबाकर दिव्य भजन और सिद्ध मंत्र सुन सकते हैं।</div>
+<div class="bot">
+  <div class="mic-row">
+    <button class="spk-btn" onclick="spk(bx.innerText)">🔊 सुनें</button>
+    <button class="bhj-btn" onclick="playBhajanMantra()">🪔 भजन / मंत्र</button>
+    <button class="mic" onclick="lsn()">🎙️</button>
+    <button class="stp-btn" onclick="stopAll()">⏹️ रोकें</button>
+  </div>
+  <div class="row"><input id="ip" placeholder="तीर्थ, भजन या मंत्र पूछें..." onkeypress="if(event.key==='Enter')ask()"><button class="send" onclick="ask()">पूछें</button></div>
+</div>
+<script>
+let lg='hi',st='idle',isStopped=false,bhajanIdx=0;
+try{if(localStorage.getItem('s_i'))im.src=localStorage.getItem('s_i')}catch(e){}
+
+const bhajanCollection = [
+  {
+    keys: ['shyam', 'श्याम', 'khatu', 'खाटू'],
+    title: 'श्री खाटू श्याम जी भजन - प्यारा प्यारा श्याम धणी का',
+    text: `प्यारा प्यारा श्याम धणी का खूब सजा दरबार,\nबैठा मेरा साँवरिया बनके लखदातार।\nशीश के दानी कलियुग के अवतारी,\nहारे का सहारा है मेरा श्याम बिहारी।\nमोरछड़ी लहराए बाबा बिगड़ी बात बनाए,\nजो भी आए खाटू नगरी खाली हाथ न जाए।\nबोलिए हारे के सहारे की जय!`
+  },
+  {
+    keys: ['hanuman', 'हनुमान', 'balaji', 'बालाजी', 'salasar', 'सालासर', 'mehandipur', 'मेहंदीपुर'],
+    title: 'श्री बालाजी सिद्ध मंत्र एवं चौपाई',
+    text: `ॐ हं हनुमते रुद्रात्मकाय हुं फट्।\nसंकट कटै मिटै सब पीरा, जो सुमिरै हनुमत बलबीरा।\nजय जय जय हनुमान गोसाईं, कृपा करहु गुरुदेव की नाईं।\nराम नाम के रसिया बालाजी, भक्तों के रखवाले,\nसंकट हरते पल भर में, अंजनी के लाले।\nबोलिए पवनसुत हनुमान की जय!`
+  },
+  {
+    keys: ['mata', 'माता', 'devi', 'देवी', 'chehar', 'चेहर', 'durga', 'दुर्गा', 'ambaji', 'अम्बाजी', 'karni', 'करणी'],
+    title: 'जगत जननी माताजी सिद्ध मंत्र एवं स्तुति',
+    text: `या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता, नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः।\nजगदम्बे भवानी मैया, तेरी ज्योत निराली है,\nसच्चे मन से जो भी ध्यावे, उसकी होती रखवाली है।\nमरतोली वाली चेहर माता, सबके दुखड़े हरती है,\nअपने भक्तों की झोली, खुशियों से भरती है।\nबोलिए सांचे दरबार की जय!`
+  },
+  {
+    keys: ['shiv', 'शिव', 'mahadev', 'महादेव', 'mahakal', 'महाकाल', 'kedarnath', 'केदारनाथ', 'somnath', 'सोमनाथ', 'bhole', 'भोले'],
+    title: 'महामृत्युंजय मंत्र एवं शिव भजन',
+    text: `ॐ नमः शिवाय। ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्, उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्।\nकर्पूरगौरं करुणावतारं संसारसारं भुजगेन्द्रहारम्।\nसदा वसन्तं हृदयारविन्दे भवं भवानीसहितं नमामि।\nहर हर महादेव!`
+  }
+];
+
+const specialDB = [
+  {
+    keys: ['khatu', 'खाटू', 'ખાટુ'],
+    hi: `प्रणाम! श्री खाटू श्याम जी धाम की संपूर्ण जानकारी:\n\n1. किसका मंदिर है: यह कलियुग के अवतार बाबा श्याम (बर्बरीक) का विश्वप्रसिद्ध धाम है, जो सीकर जिले (राजस्थान) में स्थित है।\n2. नज़दीकी रेलवे स्टेशन: सबसे पास का स्टेशन 'रींगस जंक्शन' (17 किमी) है, जहाँ से जीप व बस हर समय उपलब्ध हैं।\n3. मंदिर की खासियत: यहाँ बाबा के शीश की पूजा होती है और वे 'हारे का सहारा' कहलाते हैं।\n4. सेवा व पुजारी: यहाँ की सेवा व पूजा वंशानुगत सेवकों और श्री श्याम मंदिर कमेटी द्वारा की जाती है।\n5. दर्शन का समय: सुबह 4:30 से दोपहर 12:30 तक और शाम 4:00 से रात 10:00 तक। एकादशी को 24 घंटे दर्शन खुले रहते हैं।\n6. सिद्ध मंत्र: ॐ श्री श्याम देवाय नमः।\n\n🎶 आइए अब श्रवण करते हैं बाबा श्याम का पावन भजन:\nप्यारा प्यारा श्याम धणी का खूब सजा दरबार,\nबैठा मेरा साँवरिया बनके लखदातार।\nशीश के दानी कलियुग के अवतारी,\nहारे का सहारा है मेरा श्याम बिहारी।\nबोलिए हारे के सहारे की जय!`,
+    gu: `પ્રણામ! શ્રી ખાટુ શ્યામ જી ધામની સંપૂર્ણ માહિતી:\n\n1. કોનું મંદિર છે: બાબા શ્યામ (બર્બરીક) નું પ્રસિદ્ધ ધામ, સીકર જિલ્લો (રાજસ્થાન).\n2. નજીકનું રેલ્વે સ્ટેશન: 'રીંગસ જંક્શન' (17 કિમી).\n3. સિદ્ધ મંત્ર: ૐ શ્રી શ્યામ દેવાય નમઃ.\n\n🎶 પાવન ભજન:\nપ્યારા પ્યારા શ્યામ ધણી કા ખૂબ સજા દરબાર,\nબૈઠા મેરા સાંવરિયા બનકે લખદાતાર!`
+  },
+  {
+    keys: ['martoli', 'मरतोली', 'chehar', 'चेहर', 'ચેહર', 'મરતોલી'],
+    hi: `प्रणाम! श्री मरतोली चेहर माता जी धाम की संपूर्ण जानकारी:\n\n1. किस माता का मंदिर है: यह जगत जननी श्री चेहर माता जी (गोगाजी महाराज की बहन व लोकदेवी) का चमत्कारी मंदिर है, जो मरतोली (गुजरात) में स्थित है।\n2. नज़दीकी रेलवे स्टेशन: सबसे पास के स्टेशन पाटण, मेहसाणा और ऊंझा हैं।\n3. मंदिर की खासियत: यह मंदिर दुख-दर्द निवारण और मनोकामना पूर्ति के लिए प्रसिद्ध है। रविवार और पूनम को विशेष मेला लगता है।\n4. भोपाजी एवं सेवक: यहाँ की पूजा-अर्चना माताजी के वंशानुगत भोपाजी (भुवाजी) और मंदिर ट्रस्ट के सेवकों द्वारा की जाती है।\n5. दर्शन व मिलने का समय: सुबह 6:00 से रात 8:00 बजे तक दर्शन खुले रहते हैं। भोपाजी से मिलने के लिए रविवार व पूर्णिमा का दिन सर्वश्रेष्ठ है।\n6. सिद्ध मंत्र: ॐ श्री चेहर मात्रे नमः।\n\n🎶 पावन स्तुति:\nमरतोली वाली चेहर माता सबके दुखड़े हरती है,\nअपने भक्तों की झोली खुशियों से भरती है।\nबोलिए सांचे दरबार की जय!`,
+    gu: `પ્રણામ! શ્રી મરતોલી ચેહર માતાજી ધામની સંપૂર્ણ માહિતી:\n\n1. કયા માતાજીનું મંદિર છે: શ્રી ચેહર માતાજીનું ચમત્કારિક મંદિર, મરતોલી ગામ.\n2. નજીકનું રેલ્વે સ્ટેશન: પાટણ, મહેસાણા અને ઊંઝા.\n3. ભુવાજી અને સેવકો: પરંપરાગત ભુવાજી અને ટ્રસ્ટના સેવકો દ્વારા સેવા થાય છે.\n4. સિદ્ધ મંત્ર: ૐ શ્રી ચેહર માત્રે નમઃ.`
+  }
+];
+
+function templeBell(){
+  try{
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 1046.5, 1567.98].forEach((freq, idx) => {
+      let osc = ctx.createOscillator();
+      let gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.18 / (idx + 1), ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.8);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 1.8);
+    });
+  }catch(e){}
+}
+
+function playBhajanMantra(specificText){
+  templeBell();
+  if(specificText){
+    ui('speaking', specificText); spk(specificText); return;
+  }
+  let item = bhajanCollection[bhajanIdx % bhajanCollection.length];
+  bhajanIdx++;
+  let out = `प्रणाम! आइए श्रवण करते हैं "${item.title}":\n\n${item.text}`;
+  ui('speaking', out);
+  spk(out);
+}
+
+function sImg(e){
